@@ -37,7 +37,9 @@ for(const path of [...routes,...noindexStaticRoutes]){
   const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1]||'';
   const links=Array.from(head.matchAll(/<link\b[^>]*>/gi),m=>attrs(m[0]));
   const canonical=links.filter(a=>a.rel==='canonical');
-  if(canonical.length!==1||canonical[0]?.href!==base+path)errors.push('Canonical mismatch: '+path);
+  // Next.js can serialize the root origin without a slash; both are the same HTTP URL.
+  const canonicalHref=canonical[0]?.href;
+  if(canonical.length!==1||(canonicalHref!==base+path&&!(path==='/'&&canonicalHref===base)))errors.push('Canonical mismatch: '+path+' -> '+String(canonicalHref));
   const meta=Array.from(head.matchAll(/<meta\b[^>]*>/gi),m=>attrs(m[0]));
   const directives=meta.filter(a=>['robots','googlebot','bingbot'].includes(a.name?.toLowerCase())).map(a=>a.content||'').join(',');
   const shouldIndex=expected.has(base+path);
